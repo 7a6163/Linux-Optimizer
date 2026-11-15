@@ -69,12 +69,21 @@ ask_reboot() {
 
 
 # Update & Upgrade & Remove & Clean
+## XanMod dropped its 'releases' suite (404s apt update): point old repo entries at the distro codename
+fix_xanmod_repo() {
+    local codename
+    codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+    sudo sed -i -E "s#(deb\.xanmod\.org/?[[:space:]]+)releases([[:space:]])#\1$codename\2#" /etc/apt/sources.list.d/*.list 2>/dev/null
+}
+
+
 complete_update() {
     echo 
     yellow_msg 'Updating the System... (This can take a while.)'
     echo 
     sleep 0.5
 
+    fix_xanmod_repo
     sudo apt -q update
     sudo apt -y upgrade
     sudo apt -y full-upgrade
@@ -102,6 +111,8 @@ install_xanmod() {
     yellow_msg 'Checking XanMod...'
     echo 
     sleep 0.5
+
+    fix_xanmod_repo
 
     if uname -r | grep -q 'xanmod'; then
         green_msg 'XanMod is already installed.'
